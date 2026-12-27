@@ -120,7 +120,7 @@ jobs:
           while [ "$(date +%s)" -lt "$deadline" ]; do
             if gh api "repos/${REPO}/pulls/${PR}/reviews" \
               | jq -e --arg m "$MARKER" --arg sha "$HEAD_SHA" \
-                'map(select((.body // "") | contains($m) and (.commit_id == $sha or .commit_id == null or .commit_id == ""))) | length > 0' \
+                'map(select(((.body // "") | contains($m)) and (.commit_id == $sha or .commit_id == null or .commit_id == ""))) | length > 0' \
               >/dev/null; then
               echo "PR risk review posted."
               exit 0
