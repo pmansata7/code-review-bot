@@ -1,4 +1,5 @@
 export const REPOS: readonly string[] = [
+  "pmansata7/code-review-bot",
   "pmansata7/brainstack",
   "pmansata7/ember-app",
   "pmansata7/FlameApp",
