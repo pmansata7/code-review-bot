@@ -21,29 +21,57 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
-    # Bump BOT_REF default to tag v0.2.0 when cutting a reviewed bot release.
-    env:
-      BOT_REF: ${{ github.event_name == 'workflow_call' && inputs.bot_ref || 'master' }}
     permissions:
       contents: read
       pull-requests: write
     steps:
+      - name: Gate on Cursor API key
+        id: gate
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+        run: |
+          if [ -n "${CURSOR_API_KEY:-}" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::CURSOR_API_KEY not set; skipping PR risk review."
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Resolve code-review-bot ref
+        if: steps.gate.outputs.enabled == 'true'
+        id: botref
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "workflow_call" ]; then
+            echo "ref=${{ inputs.bot_ref }}" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.repository }}" = "pmansata7/code-review-bot" ]; then
+            # Dogfood this PR's bot revision when reviewing the bot repo itself.
+            echo "ref=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
+          else
+            # Bump default to tag v0.2.0 when cutting a reviewed bot release.
+            echo "ref=master" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.enabled == 'true'
         with:
           repository: pmansata7/code-review-bot
-          ref: ${{ env.BOT_REF }}
+          ref: ${{ steps.botref.outputs.ref }}
           path: code-review-bot
 
       - uses: actions/setup-node@v4
+        if: steps.gate.outputs.enabled == 'true'
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: code-review-bot/package-lock.json
 
-      - run: npm ci
+      - if: steps.gate.outputs.enabled == 'true'
+        run: npm ci
         working-directory: code-review-bot
 
       - name: Start BDK server
+        if: steps.gate.outputs.enabled == 'true'
         working-directory: code-review-bot
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
@@ -58,6 +86,7 @@ jobs:
           exit 1
 
       - name: Run PR review
+        if: steps.gate.outputs.enabled == 'true'
         working-directory: code-review-bot
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}

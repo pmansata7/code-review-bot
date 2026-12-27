@@ -2,6 +2,10 @@
 
 Runs on **GitHub’s runners** when a PR opens or updates. Uses your **User API Key** (`CURSOR_API_KEY`), not `bdk deploy`.
 
+## Repository secret on app repos (and this bot repo)
+
+Add **`CURSOR_API_KEY`** (Cursor User API key) under **Settings → Secrets and variables → Actions**. Without it, PR risk review and model eval workflows skip with a warning.
+
 ## One-time setup (insightstack)
 
 1. **Cursor dashboard** → **Integrations** → GitHub → allow **`pmansata7/insightstack`** (still recommended for Cursor API + GitHub linkage).
