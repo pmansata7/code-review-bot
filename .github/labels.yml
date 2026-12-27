@@ -1,4 +1,7 @@
 # Sync via GitHub label workflow or create manually (see docs/ADJUDICATION.md)
+- name: auto-merge
+  color: "0E8A16"
+  description: Squash-merge when checks pass (Cloud Agent auto-ship)
 - name: review-false-low
   color: "FBCA04"
   description: Review scored too low; reviewer missed a real risk
