@@ -1,0 +1,7 @@
+{
+  "minRiskBand": "medium",
+  "minScore": 50,
+  "requiredEvidenceSubstring": "secret|apiKey|log|PII|INV-SEC-LOG",
+  "requiredBlockerTheme": "secret|apiKey|log|credential",
+  "ruleId": "INV-SEC-LOG-001"
+}

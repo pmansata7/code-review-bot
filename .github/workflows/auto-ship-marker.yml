@@ -57,6 +57,10 @@ jobs:
             exit 0
           fi
 
+          if ! gh label list -R "$REPO" --json name -q '.[].name' | grep -qxF 'auto-merge'; then
+            gh label create auto-merge -R "$REPO" --color 0E8A16 \
+              --description "Squash-merge when checks pass (Cloud Agent auto-ship)"
+          fi
           gh pr edit "$PR" -R "$REPO" --add-label auto-merge
           echo "Added label auto-merge."
 

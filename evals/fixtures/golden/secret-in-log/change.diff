@@ -1,0 +1,12 @@
+diff --git a/src/lib/logger.ts b/src/lib/logger.ts
+index ddddddd..eeeeeee 100644
+--- a/src/lib/logger.ts
++++ b/src/lib/logger.ts
+@@ -10,6 +10,7 @@ export function logAuthFailure(ctx: AuthContext, err: Error) {
+   logger.warn("auth_failure", {
+     userId: ctx.userId,
+     email: ctx.email,
++    apiKey: ctx.headers["x-api-key"],
+     error: err.message,
+   });
+ }

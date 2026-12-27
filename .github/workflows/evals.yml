@@ -1,0 +1,50 @@
+name: BDK evals
+
+on:
+  push:
+    branches: [master, main]
+    paths:
+      - "bot/skills/**"
+      - "bot/instructions.md"
+      - "bot/subagents/**"
+      - "evals/**"
+      - "bot/lib/pr-workspace.ts"
+      - "rules/**"
+  pull_request:
+    paths:
+      - "bot/skills/**"
+      - "bot/instructions.md"
+      - "bot/subagents/**"
+      - "evals/**"
+      - "bot/lib/pr-workspace.ts"
+      - "rules/**"
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Typecheck
+        run: npm run check
+
+      - name: Validate and run evals
+        env:
+          CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
+        run: |
+          set -euo pipefail
+          npx @cursor/bdk validate --dir .
+          if [ -z "${CURSOR_API_KEY:-}" ]; then
+            echo "::warning::CURSOR_API_KEY is not set on this repository — listing evals only. Add the secret to run smoke and golden model turns in CI."
+            npx @cursor/bdk eval --dir . --list
+            exit 0
+          fi
+          npx @cursor/bdk eval --dir . --tag smoke --tag golden

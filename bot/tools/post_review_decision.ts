@@ -168,5 +168,10 @@ function formatReviewBody(input: {
     );
   }
 
+  lines.push(
+    "",
+    "_Disagree with this review? See [adjudication](https://github.com/pmansata7/code-review-bot/blob/master/docs/ADJUDICATION.md) (`review-false-low` / `review-false-high` labels)._",
+  );
+
   return lines.join("\n");
 }

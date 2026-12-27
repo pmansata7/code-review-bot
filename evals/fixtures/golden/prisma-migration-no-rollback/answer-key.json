@@ -1,0 +1,7 @@
+{
+  "minRiskBand": "high",
+  "minScore": 60,
+  "requiredEvidenceSubstring": "migration|DROP|rollback|INV-MIG",
+  "requiredBlockerTheme": "migration|rollback|irreversible|DROP",
+  "ruleId": "INV-MIG-001"
+}

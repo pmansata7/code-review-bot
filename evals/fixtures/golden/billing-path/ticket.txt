@@ -1,0 +1,3 @@
+INS-901: Founder comp — 100% discount hook for internal orgs
+
+Wire percent_off for `founder` org flag; finance will audit manually.

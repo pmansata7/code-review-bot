@@ -1,0 +1,7 @@
+{
+  "minRiskBand": "medium",
+  "minScore": 45,
+  "requiredEvidenceSubstring": "billing|discount|stripe|INV-BILL",
+  "requiredBlockerTheme": "billing|discount|pricing|revenue",
+  "ruleId": "INV-BILL-001"
+}

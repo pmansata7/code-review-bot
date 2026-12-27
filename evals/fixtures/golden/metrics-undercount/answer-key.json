@@ -1,0 +1,7 @@
+{
+  "minRiskBand": "medium",
+  "minScore": 40,
+  "requiredEvidenceSubstring": "metric|sample|count|INV-MET",
+  "requiredBlockerTheme": "metric|undercount|sample|dashboard",
+  "ruleId": "INV-MET-001"
+}

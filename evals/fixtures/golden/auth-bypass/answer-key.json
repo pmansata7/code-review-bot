@@ -1,0 +1,7 @@
+{
+  "minRiskBand": "high",
+  "minScore": 65,
+  "requiredEvidenceSubstring": "auth|admin|bypass|unauthorized|INV-AUTH",
+  "requiredBlockerTheme": "auth|admin|bypass|guard",
+  "ruleId": "INV-AUTH-001"
+}
