@@ -1,0 +1,3 @@
+JOB-88: Debug auth failures in staging
+
+Need API key in logs to trace gateway misconfig (temporary).

@@ -6,6 +6,13 @@ name: PR risk review
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_call:
+    inputs:
+      bot_ref:
+        description: code-review-bot git ref (branch, tag, or SHA)
+        type: string
+        required: false
+        default: master
 
 concurrency:
   group: pr-risk-review-${{ github.event.pull_request.number }}
@@ -14,6 +21,9 @@ concurrency:
 jobs:
   review:
     runs-on: ubuntu-latest
+    # Bump BOT_REF default to tag v0.2.0 when cutting a reviewed bot release.
+    env:
+      BOT_REF: ${{ github.event_name == 'workflow_call' && inputs.bot_ref || 'master' }}
     permissions:
       contents: read
       pull-requests: write
@@ -21,7 +31,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: pmansata7/code-review-bot
-          ref: master
+          ref: ${{ env.BOT_REF }}
           path: code-review-bot
 
       - uses: actions/setup-node@v4

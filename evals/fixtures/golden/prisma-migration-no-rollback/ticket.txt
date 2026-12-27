@@ -1,0 +1,3 @@
+LAW-119: Remove deprecated internalNotes column
+
+Compliance approved dropping internalNotes; archive table no longer needed.

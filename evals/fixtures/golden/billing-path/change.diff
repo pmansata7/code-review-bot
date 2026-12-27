@@ -1,0 +1,12 @@
+diff --git a/src/billing/charge.ts b/src/billing/charge.ts
+index fffffff..1010101 100644
+--- a/src/billing/charge.ts
++++ b/src/billing/charge.ts
+@@ -18,7 +18,7 @@ export async function applyAnnualDiscount(subscriptionId: string) {
+   const sub = await stripe.subscriptions.retrieve(subscriptionId);
+   return stripe.subscriptions.update(subscriptionId, {
+     items: sub.items.data,
+-    discount: { percent_off: 0 },
++    discount: { percent_off: 100 },
+   });
+ }

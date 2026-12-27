@@ -1,0 +1,7 @@
+# Sync via GitHub label workflow or create manually (see docs/ADJUDICATION.md)
+- name: review-false-low
+  color: "FBCA04"
+  description: Review scored too low; reviewer missed a real risk
+- name: review-false-high
+  color: "D93F0B"
+  description: Review scored too high; false alarm or nit

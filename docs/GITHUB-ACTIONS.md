@@ -16,7 +16,7 @@ Runs on **GitHub’s runners** when a PR opens or updates. Uses your **User API 
 
 ## What each PR run does
 
-1. Checks out `pmansata7/code-review-bot` at `master`
+1. Checks out `pmansata7/code-review-bot` at a pinned ref (`BOT_REF`, default `master`)
 2. Starts `bdk serve` on the runner (loopback)
 3. `bdk github replay` for the current PR → bot posts **PR risk review** on the PR
 
@@ -36,6 +36,14 @@ Runs on **GitHub’s runners** when a PR opens or updates. Uses your **User API 
 | No review on PR | Check Actions tab logs; confirm `post_review_decision` in trace |
 | Permission denied posting review | Workflow needs `pull-requests: write` (already in YAML) |
 
-## Updating the bot
+## Pinning the bot version
 
-The workflow pins `code-review-bot` @ `master`. Push changes to that repo; the next PR run picks them up.
+The reusable workflow checks out `pmansata7/code-review-bot` at **`BOT_REF`** (default branch `master`). For production stability, pin a **tag** or **commit SHA** instead of floating `master`:
+
+1. In your app repo `.github/workflows/pr-risk-review.yml`, set job `env.BOT_REF` to a tag (for example `v0.2.0`) or full SHA after `code-review-bot` golden evals pass.
+2. Or invoke the workflow via `workflow_call` with input `bot_ref`.
+3. Bump the pin when you intentionally adopt a new bot release; run `npx @cursor/bdk eval --dir . --tag golden` on that revision first.
+
+## Updating the bot (floating master)
+
+If you keep `BOT_REF: master`, the next PR run picks up whatever was merged to `code-review-bot` `master` — convenient for development, weaker for regression control.

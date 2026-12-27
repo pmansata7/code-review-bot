@@ -1,0 +1,12 @@
+diff --git a/src/analytics/track.ts b/src/analytics/track.ts
+index 2020202..3030303 100644
+--- a/src/analytics/track.ts
++++ b/src/analytics/track.ts
+@@ -5,7 +5,8 @@ export function trackApplicationSubmitted(userId: string, jobId: string) {
+   if (Math.random() < 0.1) {
+     return;
+   }
+-  metrics.increment("applications_submitted", { jobId });
++  // sampling for cost
++  metrics.increment("applications_submitted_sampled", { jobId });
+ }

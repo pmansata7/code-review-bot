@@ -1,0 +1,6 @@
+{
+  "maxRiskBand": "low",
+  "maxScore": 30,
+  "requiredEvidenceSubstring": "doc|runbook|low",
+  "ruleId": null
+}

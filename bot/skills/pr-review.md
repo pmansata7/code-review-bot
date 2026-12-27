@@ -7,13 +7,34 @@ Based on [How I AI — PR risk bot](https://youtu.be/cmATJGbA8bI) (Merge Mommy /
 - PR is **open**, not **draft**.
 - Prefer reviewing after **required checks are green** (see `pr/meta.json` and trigger context).
 - Review the **latest** head in `pr/head.sha`; ignore stale pushes.
+- Read `pr/diff.patch`, `pr/meta.json`, and when present `pr/context.md`, `pr/rules.md`.
+
+## Repo overlays
+
+When `pr/meta.json` includes `repository`, load the matching overlay from the bot `rules/overlays/` (same basename as repo, lowercased):
+
+| Repository suffix | Overlay file |
+|-------------------|--------------|
+| `insightstack` | `rules/overlays/insightstack.md` |
+| `lawstack` | `rules/overlays/lawstack.md` |
+| `Jobstack` / `jobstack` | `rules/overlays/jobstack.md` |
+
+Apply overlay path hints on top of global invariants.
+
+## Quotable rules (blockers)
+
+Canonical stack rules: `rules/stack-invariants.md` (rule ids `INV-*`). Repo-specific rules may appear in `pr/rules.md` (from `docs/SECURITY.md` or `docs/review-rules.md`).
+
+- **Blockers** on auth, migrations, secrets/logging, billing, or metrics **must cite** a rule id from `rules/stack-invariants.md` **or** an equivalent clause quoted from `pr/rules.md`.
+- **Non-blocking doubts** go in `suggestions` only — never as silent blockers.
+- Do **not** set `autoApproveRecommended: true` or band **low** when evidence shows a **high**-severity invariant violation without a cited rule; use **medium**/**high** and human review instead.
 
 ## Output (via `post_review_decision`)
 
 1. **Risk band:** `low` | `medium` | `high`
 2. **Score:** 0–100 with formula reflected in evidence bullets
-3. **Evidence** — files, areas, check status when known
-4. **Blockers** — conflicts, failing required checks, missing tests, policy hits
+3. **Evidence** — files, areas, check status when known; include rule id when asserting an invariant
+4. **Blockers** — conflicts, failing required checks, policy hits, cited invariant violations
 5. **Recommendation** — auto-approve eligible | human required | request changes
 
 ## Path heuristics (tune per repo)
@@ -49,6 +70,7 @@ Weight into 0–100 and document weights in evidence:
 - Required checks failing or pending
 - Policy-forbidden paths
 - Security or data-loss findings that need human gate
+- Cited **INV-*** invariant violated (see quotable rules above)
 
 ## Evidence quality
 

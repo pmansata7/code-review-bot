@@ -39,6 +39,10 @@ curl -o .github/workflows/pr-risk-review.yml \
 
 Commit and push to **main** (or merge a PR).
 
+### 2b. Pin the bot ref (recommended for production)
+
+Edit the workflow job `env` and set `BOT_REF` to a **tag** or **commit SHA** of `pmansata7/code-review-bot` (not floating `master`). See [GITHUB-ACTIONS.md](./GITHUB-ACTIONS.md#pinning-the-bot-version). After each bot release, bump the pin via a small PR that ran golden evals on that revision.
+
 ### 3. Cursor GitHub access (recommended once per account)
 
 Dashboard → **Integrations** → GitHub → allow this **private** repo if needed.

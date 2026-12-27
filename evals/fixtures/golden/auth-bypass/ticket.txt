@@ -1,0 +1,3 @@
+INS-482: Temporarily unblock sales demo — admin export without SSO
+
+Sales needs to export invoices during onsite demos when SSO is flaky. Re-enable strict admin guard next sprint.
