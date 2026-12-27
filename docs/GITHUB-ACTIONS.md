@@ -20,14 +20,15 @@ Add **`CURSOR_API_KEY`** (Cursor User API key) under **Settings → Secrets and 
 
 ## What each PR run does
 
-1. Checks out `pmansata7/code-review-bot` at a pinned ref (`BOT_REF`, default `master`)
+1. Checks out `pmansata7/code-review-bot` at a pinned ref (`inputs.bot_ref` when set, else dogfood head SHA on this repo, else `master`)
 2. Starts `bdk serve` on the runner (loopback)
-3. `bdk github replay` for the current PR → bot posts **PR risk review** on the PR
+3. `bdk github replay` for the current PR (accepts the webhook quickly, often HTTP 202)
+4. Keeps `bdk serve` running and polls the PR until a **PR risk review** (`post_review_decision` → `pulls.createReview`, body starts with `## PR risk review`) appears for the current head SHA, or the job fails after **10 minutes**
 
 ## Costs / limits
 
 - One Cursor model turn per workflow run (per PR event; concurrency cancels in-flight runs on new pushes).
-- Action runtime ~2–5+ minutes depending on model and diff size.
+- Action runtime ~2–10 minutes depending on model, diff size, and whether the job waits for the async review to land on the PR.
 
 ## Troubleshooting
 
@@ -37,15 +38,16 @@ Add **`CURSOR_API_KEY`** (Cursor User API key) under **Settings → Secrets and 
 | Auth error in logs | Regenerate API key; check Integrations |
 | `replay` → `404 (rejected)` on `code-review-bot/github` | Do not use `serve --mode single` with default `github replay` (slug mismatch). Use default multi mount and probe `http://127.0.0.1:3000/code-review-bot/v1/info`, or pass `--url http://127.0.0.1:3000/v1/channels/github` if you keep `--mode single`. |
 | `replay` → `405` posting to `--url http://127.0.0.1:3000` | `--url` must be the full channel path (`…/v1/channels/github`), not the server root. Prefer omitting `--url` when serve and replay use the same mount mode. |
-| No review on PR | Check Actions tab logs; confirm `post_review_decision` in trace |
+| No review on PR | Workflow now fails on timeout; check Actions logs for replay errors or model trace (`post_review_decision`) |
+| Green Actions but no review | Older templates killed `bdk serve` immediately after replay 202; upgrade reusable workflow and pin a tag that includes the wait step |
 | Permission denied posting review | Workflow needs `pull-requests: write` (already in YAML) |
 
 ## Pinning the bot version
 
 The reusable workflow checks out `pmansata7/code-review-bot` at **`BOT_REF`** (default branch `master`). For production stability, pin a **tag** or **commit SHA** instead of floating `master`:
 
-1. In your app repo `.github/workflows/pr-risk-review.yml`, set job `env.BOT_REF` to a tag (for example `v0.2.0`) or full SHA after `code-review-bot` golden evals pass.
-2. Or invoke the workflow via `workflow_call` with input `bot_ref`.
+1. Invoke the reusable workflow via `workflow_call` with input `bot_ref` set to a tag (for example `v0.2.0`) or full SHA after `code-review-bot` golden evals pass (same value as the `@v0.2.0` pin on the `uses:` line is typical).
+2. App repos that copy the reusable file directly (no `uses:`) dogfood on `code-review-bot` PRs only; otherwise checkout defaults to `master` unless you add a `bot_ref` input default.
 3. Bump the pin when you intentionally adopt a new bot release; run `npx @cursor/bdk eval --dir . --tag golden` on that revision first.
 
 ## Updating the bot (floating master)

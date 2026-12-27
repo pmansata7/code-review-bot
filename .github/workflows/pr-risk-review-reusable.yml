@@ -40,10 +40,13 @@ jobs:
       - name: Resolve code-review-bot ref
         if: steps.gate.outputs.enabled == 'true'
         id: botref
+        env:
+          BOT_REF_INPUT: ${{ inputs.bot_ref }}
         run: |
           set -euo pipefail
-          if [ "${{ github.event_name }}" = "workflow_call" ]; then
-            echo "ref=${{ inputs.bot_ref }}" >> "$GITHUB_OUTPUT"
+          # inputs.bot_ref is set for workflow_call (even when the caller was triggered by pull_request).
+          if [ -n "${BOT_REF_INPUT}" ]; then
+            echo "ref=${BOT_REF_INPUT}" >> "$GITHUB_OUTPUT"
           elif [ "${{ github.repository }}" = "pmansata7/code-review-bot" ]; then
             # Dogfood this PR's bot revision when reviewing the bot repo itself.
             echo "ref=${{ github.event.pull_request.head.sha }}" >> "$GITHUB_OUTPUT"
@@ -93,11 +96,36 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           REPO="${{ github.repository }}"
           PR="${{ github.event.pull_request.number }}"
           ACTION="${{ github.event.action }}"
+          HEAD_SHA="${{ github.event.pull_request.head.sha }}"
+          MARKER="## PR risk review"
+          PID_FILE="$RUNNER_TEMP/bdk-serve.pid"
+
+          cleanup() {
+            kill "$(cat "$PID_FILE")" 2>/dev/null || true
+          }
+          trap cleanup EXIT
+
           npx @cursor/bdk github replay "${REPO}#${PR}" \
             --dir . \
             --events pull_request \
             --action "$ACTION"
-          kill "$(cat "$RUNNER_TEMP/bdk-serve.pid")" 2>/dev/null || true
+
+          # Replay returns 202 once the webhook is accepted; the model run finishes asynchronously.
+          echo "Waiting for PR risk review on ${REPO}#${PR} (head ${HEAD_SHA})…"
+          deadline=$(( $(date +%s) + 600 ))
+          while [ "$(date +%s)" -lt "$deadline" ]; do
+            if gh api "repos/${REPO}/pulls/${PR}/reviews" \
+              | jq -e --arg m "$MARKER" --arg sha "$HEAD_SHA" \
+                'map(select((.body // "") | contains($m) and (.commit_id == $sha or .commit_id == null or .commit_id == ""))) | length > 0' \
+              >/dev/null; then
+              echo "PR risk review posted."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::Timed out after 10 minutes waiting for PR risk review (post_review_decision / pulls.createReview)."
+          exit 1
