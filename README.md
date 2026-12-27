@@ -79,4 +79,5 @@ Workflow templates: `.github/workflow-templates/`. Project docs: repo-onboarding
 
 - **Deploy / hosted events:** `CURSOR_SERVICE_ACCOUNT_KEY`
 - **Local model turns:** `CURSOR_API_KEY` or `bdk login`
+- **GitHub Actions (this repo):** add repository secret **`CURSOR_API_KEY`** so [`.github/workflows/evals.yml`](.github/workflows/evals.yml) runs smoke and golden model turns in CI (without it, the workflow lists evals only). App repos need the same secret for PR risk review — see [docs/GITHUB-ACTIONS.md](docs/GITHUB-ACTIONS.md).
 - **GitHub:** Cursor **cursorAccount** (repos in `repos.ts` + deploy flags)
