@@ -93,7 +93,7 @@ export default defineTool({
       event = "REQUEST_CHANGES";
     } else if (risk === "low" && autoApproveRecommended && score < 25) {
       event = "APPROVE";
-    } else if (risk === "high" && score >= 65) {
+    } else if (score > 95) {
       event = "REQUEST_CHANGES";
     }
 

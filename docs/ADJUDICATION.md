@@ -7,7 +7,7 @@ When a **PR risk review** disagrees with human judgment, label the pull request 
 | Label | Use when |
 |-------|----------|
 | `review-false-low` | The bot scored **low** (or approved) but merge would have been risky, or a blocker was missed. |
-| `review-false-high` | The bot scored **medium/high** or requested changes for a change that was actually safe. |
+| `review-false-high` | The bot scored **> 95**, posted **REQUEST_CHANGES**, or blocked auto-ship for a change that was actually safe. Scores **≤ 95** do not block auto-merge on stack repos (see merge gate `PR_RISK_AUTO_MERGE_MAX_SCORE`). |
 
 ### Creating labels
 

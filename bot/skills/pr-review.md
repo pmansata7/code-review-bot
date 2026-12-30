@@ -61,8 +61,11 @@ Weight into 0–100 and document weights in evidence:
 | Total score | Band | Typical action |
 |-------------|------|----------------|
 | 0–24 | Low | Bot **APPROVE** if no blockers and `autoApproveRecommended` |
-| 25–64 | Medium | Human approval; detailed comment |
-| 65–100 | High | Human required; **REQUEST_CHANGES** if blocking |
+| 25–64 | Medium | Human approval; detailed comment (**COMMENT** from bot) |
+| 65–95 | High | Human judgment; bot **COMMENT** only (does not block auto-ship) |
+| 96–100 | Critical | Bot **REQUEST_CHANGES** (blocks auto-merge unless adjudicated) |
+
+Band labels (`low` / `medium` / `high`) still describe severity for humans. Only **score > 95** (or hard blockers) posts **REQUEST_CHANGES**.
 
 ## Hard blockers (never auto-approve)
 
