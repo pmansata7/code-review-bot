@@ -65,7 +65,7 @@ Weight into 0–100 and document weights in evidence:
 | 65–95 | High | Human judgment; bot **COMMENT** only (does not block auto-ship) |
 | 96–100 | Critical | Bot **REQUEST_CHANGES** (blocks auto-merge unless adjudicated) |
 
-Band labels (`low` / `medium` / `high`) still describe severity for humans. Only **score > 95** (or hard blockers) posts **REQUEST_CHANGES**.
+Band labels (`low` / `medium` / `high`) still describe severity for humans. Only **score > 95** (or any row in **Hard blockers** below) posts **REQUEST_CHANGES**; medium/high scores without blockers use **COMMENT** so auto-ship can proceed when score ≤ 95.
 
 ## Hard blockers (never auto-approve)
 
