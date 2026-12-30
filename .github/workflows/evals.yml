@@ -41,7 +41,7 @@ jobs:
         run: npm run check
 
       - name: Review event unit tests
-        run: node --experimental-strip-types --test bot/lib/review-event.test.ts
+        run: node --experimental-strip-types --test bot/lib/review-event.test.mjs
 
       - name: Validate and run evals
         env:
