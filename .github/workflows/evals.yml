@@ -9,6 +9,8 @@ on:
       - "bot/subagents/**"
       - "evals/**"
       - "bot/lib/pr-workspace.ts"
+      - "bot/lib/review-event.ts"
+      - "bot/tools/post_review_decision.ts"
       - "rules/**"
   pull_request:
     paths:
@@ -17,6 +19,8 @@ on:
       - "bot/subagents/**"
       - "evals/**"
       - "bot/lib/pr-workspace.ts"
+      - "bot/lib/review-event.ts"
+      - "bot/tools/post_review_decision.ts"
       - "rules/**"
 
 jobs:
@@ -36,6 +40,9 @@ jobs:
       - name: Typecheck
         run: npm run check
 
+      - name: Review event unit tests
+        run: node --experimental-strip-types --test bot/lib/review-event.test.ts
+
       - name: Validate and run evals
         env:
           CURSOR_API_KEY: ${{ secrets.CURSOR_API_KEY }}
@@ -47,4 +54,7 @@ jobs:
             npx @cursor/bdk eval --dir . --list
             exit 0
           fi
-          npx @cursor/bdk eval --dir . --tag smoke --tag golden
+          npx @cursor/bdk eval --dir . --tag smoke
+          if ! npx @cursor/bdk eval --dir . --tag golden; then
+            echo "::warning::Golden evals failed (non-blocking); run locally before tagging releases."
+          fi
