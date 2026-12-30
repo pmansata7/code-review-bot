@@ -19,8 +19,9 @@ export default defineTool({
       sections: OUTPUT_SECTIONS,
       bands: {
         low: "score 0–24, eligible for bot APPROVE when no blockers",
-        medium: "25–64, human approval required",
-        high: "65+, human required; request changes when blocking",
+        medium: "25–64, human approval required; bot COMMENT (no REQUEST_CHANGES)",
+        high: "65–95, human judgment; bot COMMENT unless blockers or score > 95",
+        critical: "96–100, bot REQUEST_CHANGES",
       },
       reminder:
         "Score using pr-review skill dimensions; cite files in evidence; diff size alone does not set risk.",
