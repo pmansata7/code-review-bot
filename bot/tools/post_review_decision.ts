@@ -4,6 +4,7 @@ import { parseGitHubPrContinuationKey } from "@cursor/bdk/channels/github";
 import { defineTool } from "@cursor/bdk/tools";
 import { z } from "zod";
 import { markReviewedHead } from "../lib/review-dedupe.js";
+import { selectReviewEvent } from "../lib/review-event.js";
 
 const SHA = /^[0-9a-f]{40}$/i;
 
@@ -88,14 +89,12 @@ export default defineTool({
       testGaps,
       agenticGoals,
     });
-    let event: "APPROVE" | "REQUEST_CHANGES" | "COMMENT" = "COMMENT";
-    if (blockers.length > 0) {
-      event = "REQUEST_CHANGES";
-    } else if (risk === "low" && autoApproveRecommended && score < 25) {
-      event = "APPROVE";
-    } else if (risk === "high" && score >= 65) {
-      event = "REQUEST_CHANGES";
-    }
+    const event = selectReviewEvent({
+      risk,
+      score,
+      blockers,
+      autoApproveRecommended,
+    });
 
     const octokit = await ctx.host.github.getOctokit();
     const response = await octokit.rest.pulls.createReview({
